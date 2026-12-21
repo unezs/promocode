@@ -1,0 +1,231 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "activation_api/activation.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "ActivationService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/activation/activate": {
+      "post": {
+        "summary": "Применить промокод к заказу.",
+        "operationId": "ActivationService_ActivatePromo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1ActivatePromoResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ActivatePromoRequest"
+            }
+          }
+        ],
+        "tags": [
+          "ActivationService"
+        ]
+      }
+    },
+    "/activation/history": {
+      "get": {
+        "summary": "Получить историю активаций покупателя.",
+        "operationId": "ActivationService_GetHistory",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetHistoryResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "userId",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "ActivationService"
+        ]
+      }
+    },
+    "/activation/stats": {
+      "get": {
+        "summary": "Получить статистику по промокоду.",
+        "operationId": "ActivationService_GetStats",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1GetStatsResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "promoId",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "int64"
+          }
+        ],
+        "tags": [
+          "ActivationService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1ActivatePromoRequest": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "userId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "orderId": {
+          "type": "string",
+          "format": "int64",
+          "description": "Повтор одного и того же запроса не расходует лимит дважды."
+        }
+      }
+    },
+    "v1ActivatePromoResponse": {
+      "type": "object",
+      "properties": {
+        "promoId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "discountPercent": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "v1Activation": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "int64"
+        },
+        "promoId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "userId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "orderId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "discountPercent": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "activatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v1GetHistoryResponse": {
+      "type": "object",
+      "properties": {
+        "activations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/v1Activation"
+          }
+        }
+      }
+    },
+    "v1GetStatsResponse": {
+      "type": "object",
+      "properties": {
+        "activationCount": {
+          "type": "string",
+          "format": "int64"
+        },
+        "uniqueUsers": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package activation.service.v1;
+option go_package = "promo-codes/activation-service/internal/pb/activation_api";
+
+import "google/api/annotations.proto";
+import "models/activation_model.proto";
+
+service ActivationService {
+  // Применить промокод к заказу.
+  rpc ActivatePromo(ActivatePromoRequest) returns (ActivatePromoResponse) {
+    option (google.api.http) = {
+      post: "/activation/activate"
+      body: "*"
+    };
+  }
+
+  // Получить историю активаций покупателя.
+  rpc GetHistory(GetHistoryRequest) returns (GetHistoryResponse) {
+    option (google.api.http) = {
+      get: "/activation/history"
+    };
+  }
+
+  // Получить статистику по промокоду.
+  rpc GetStats(GetStatsRequest) returns (GetStatsResponse) {
+    option (google.api.http) = {
+      get: "/activation/stats"
+    };
+  }
+}
+
+message ActivatePromoRequest {
+  string code = 1;
+  int64 user_id = 2;
+  // Повтор одного и того же запроса не расходует лимит дважды.
+  int64 order_id = 3;
+}
+
+message ActivatePromoResponse {
+  int64 promo_id = 1;
+  int32 discount_percent = 2;
+}
+
+message GetHistoryRequest {
+  int64 user_id = 1;
+}
+
+message GetHistoryResponse {
+  repeated activation.models.v1.Activation activations = 1;
+}
+
+message GetStatsRequest {
+  int64 promo_id = 1;
+}
+
+message GetStatsResponse {
+  int64 activation_count = 1;
+  int64 unique_users = 2;
+}

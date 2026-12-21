@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package activation.models.v1;
+option go_package = "promo-codes/activation-service/internal/pb/models";
+
+import "google/protobuf/timestamp.proto";
+
+message Activation {
+  int64 id = 1;
+  int64 promo_id = 2;
+  int64 user_id = 3;
+  int64 order_id = 4;
+  int32 discount_percent = 5;
+  google.protobuf.Timestamp activated_at = 6;
+}

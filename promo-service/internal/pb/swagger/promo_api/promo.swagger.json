@@ -1,0 +1,217 @@
+{
+  "swagger": "2.0",
+  "info": {
+    "title": "promo_api/promo.proto",
+    "version": "version not set"
+  },
+  "tags": [
+    {
+      "name": "PromoService"
+    }
+  ],
+  "consumes": [
+    "application/json"
+  ],
+  "produces": [
+    "application/json"
+  ],
+  "paths": {
+    "/promo/check": {
+      "get": {
+        "summary": "Проверить промокод без списания активации.",
+        "operationId": "PromoService_CheckPromo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CheckPromoResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "code",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "tags": [
+          "PromoService"
+        ]
+      }
+    },
+    "/promo/create": {
+      "post": {
+        "summary": "Создать промокод.",
+        "operationId": "PromoService_CreatePromo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1CreatePromoResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1CreatePromoRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PromoService"
+        ]
+      }
+    },
+    "/promo/disable": {
+      "post": {
+        "summary": "Досрочно отключить промокод.",
+        "operationId": "PromoService_DisablePromo",
+        "responses": {
+          "200": {
+            "description": "A successful response.",
+            "schema": {
+              "$ref": "#/definitions/v1DisablePromoResponse"
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "schema": {
+              "$ref": "#/definitions/rpcStatus"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DisablePromoRequest"
+            }
+          }
+        ],
+        "tags": [
+          "PromoService"
+        ]
+      }
+    }
+  },
+  "definitions": {
+    "protobufAny": {
+      "type": "object",
+      "properties": {
+        "@type": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "rpcStatus": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "$ref": "#/definitions/protobufAny"
+          }
+        }
+      }
+    },
+    "v1ApplyPromoResponse": {
+      "type": "object",
+      "properties": {
+        "promoId": {
+          "type": "string",
+          "format": "int64"
+        },
+        "discountPercent": {
+          "type": "integer",
+          "format": "int32"
+        }
+      }
+    },
+    "v1CheckPromoResponse": {
+      "type": "object",
+      "properties": {
+        "discountPercent": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "validUntil": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "v1CreatePromoRequest": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "discountPercent": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Скидка от 1 до 100 процентов."
+        },
+        "validUntil": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Начиная с этого момента код недействителен."
+        },
+        "usageLimit": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Общее число доступных активаций."
+        }
+      }
+    },
+    "v1CreatePromoResponse": {
+      "type": "object",
+      "properties": {
+        "promoId": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "v1DisablePromoRequest": {
+      "type": "object",
+      "properties": {
+        "promoId": {
+          "type": "string",
+          "format": "int64"
+        }
+      }
+    },
+    "v1DisablePromoResponse": {
+      "type": "object"
+    }
+  }
+}

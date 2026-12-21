@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package promo.service.v1;
+option go_package = "promo-codes/promo-service/internal/pb/promo_api";
+
+import "google/api/annotations.proto";
+import "google/protobuf/timestamp.proto";
+
+service PromoService {
+  // Создать промокод.
+  rpc CreatePromo(CreatePromoRequest) returns (CreatePromoResponse) {
+    option (google.api.http) = {
+      post: "/promo/create"
+      body: "*"
+    };
+  }
+
+  // Проверить промокод без списания активации.
+  rpc CheckPromo(CheckPromoRequest) returns (CheckPromoResponse) {
+    option (google.api.http) = {
+      get: "/promo/check"
+    };
+  }
+
+  // Досрочно отключить промокод.
+  rpc DisablePromo(DisablePromoRequest) returns (DisablePromoResponse) {
+    option (google.api.http) = {
+      post: "/promo/disable"
+      body: "*"
+    };
+  }
+
+  // Внутренний вызов из Activation Service.
+  rpc ApplyPromo(ApplyPromoRequest) returns (ApplyPromoResponse);
+}
+
+message CreatePromoRequest {
+  string code = 1;
+  // Скидка от 1 до 100 процентов.
+  int32 discount_percent = 2;
+  // Начиная с этого момента код недействителен.
+  google.protobuf.Timestamp valid_until = 3;
+  // Общее число доступных активаций.
+  int32 usage_limit = 4;
+}
+
+message CreatePromoResponse {
+  int64 promo_id = 1;
+}
+
+message CheckPromoRequest {
+  string code = 1;
+}
+
+message CheckPromoResponse {
+  int32 discount_percent = 1;
+  google.protobuf.Timestamp valid_until = 2;
+}
+
+message DisablePromoRequest {
+  int64 promo_id = 1;
+}
+
+message DisablePromoResponse {}
+
+message ApplyPromoRequest {
+  string code = 1;
+  int64 user_id = 2;
+  int64 order_id = 3;
+}
+
+message ApplyPromoResponse {
+  int64 promo_id = 1;
+  int32 discount_percent = 2;
+}
