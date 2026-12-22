@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"log"
 	"os"
 
@@ -29,6 +30,18 @@ func run() error {
 		return err
 	}
 	defer client.Close()
+
+	storage, err := bootstrap.InitPGStorage(context.Background(), cfg)
+	if err != nil {
+		return err
+	}
+	defer storage.Close()
+
+	processor := bootstrap.InitPromoProcessor(storage)
+	consumer := bootstrap.InitPromoConsumer(cfg, processor)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go consumer.Consume(ctx)
 
 	service := bootstrap.InitActivationService(client)
 	api := bootstrap.InitActivationServiceAPI(service)

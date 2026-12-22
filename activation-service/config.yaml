@@ -1,3 +1,14 @@
 promo_service:
   grpc_addr: 127.0.0.1:50051
   timeout: 3s
+database:
+  host: 127.0.0.1
+  port: 5434
+  username: activation
+  password: activation
+  name: activation
+  ssl_mode: disable
+kafka:
+  broker: 127.0.0.1:9092
+  topic: promo.activated
+  group: activation-service

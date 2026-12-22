@@ -3,11 +3,32 @@ services:
     build: ./activation-service
     environment:
       PROMO_GRPC_ADDR: promo-service:50051
+      KAFKA_BROKER: kafka:9094
+      DATABASE_URL: postgres://activation:activation@activation-postgres:5432/activation?sslmode=disable
     ports:
       - "127.0.0.1:8081:8081"
       - "127.0.0.1:50052:50052"
     depends_on:
-      - promo-service
+      promo-service:
+        condition: service_started
+      activation-postgres:
+        condition: service_healthy
+
+  activation-postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: activation
+      POSTGRES_PASSWORD: activation
+      POSTGRES_DB: activation
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - activation_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U activation -d activation"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
 
   promo-service:
     build: ./promo-service
@@ -65,5 +86,6 @@ services:
       retries: 5
 
 volumes:
+  activation_data:
   kafka_data:
   postgres_data:
