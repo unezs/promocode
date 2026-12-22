@@ -8,6 +8,7 @@ import (
 )
 
 type PromoStorage interface {
+	ApplyPromo(context.Context, models.ApplyRequest) (models.ApplyResult, error)
 	CreatePromo(ctx context.Context, promo models.PromoCode) (int64, error)
 	GetPromoByCode(ctx context.Context, code string) (*models.PromoCode, error)
 	DisablePromo(ctx context.Context, id int64) (string, error)

@@ -58,7 +58,7 @@ func TestPromoCache(t *testing.T) {
 	}
 
 	cache.promo.ValidUntil = time.Now().Add(-time.Minute)
-	if _, err := service.CheckPromo(ctx, "SALE"); !errors.Is(err, ErrExpired) {
+	if _, err := service.CheckPromo(ctx, "SALE"); !errors.Is(err, models.ErrExpired) {
 		t.Fatalf("истёкший код в кэше: %v", err)
 	}
 	if err := service.DisablePromo(ctx, 1); err != nil {
@@ -81,7 +81,7 @@ func TestRedisUnavailable(t *testing.T) {
 	if err := service.DisablePromo(ctx, 1); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.CheckPromo(ctx, "SALE"); !errors.Is(err, ErrDisabled) {
+	if _, err := service.CheckPromo(ctx, "SALE"); !errors.Is(err, models.ErrDisabled) {
 		t.Fatalf("ожидали отключённый код: %v", err)
 	}
 }

@@ -11,3 +11,16 @@ type PromoCode struct {
 	UsedCount       int
 	IsActive        bool
 }
+
+func (promo PromoCode) CheckAvailability(now time.Time) error {
+	if !promo.IsActive {
+		return ErrDisabled
+	}
+	if !now.Before(promo.ValidUntil) {
+		return ErrExpired
+	}
+	if promo.UsedCount >= promo.UsageLimit {
+		return ErrLimit
+	}
+	return nil
+}

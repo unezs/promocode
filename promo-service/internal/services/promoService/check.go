@@ -31,7 +31,7 @@ func (s *PromoService) CheckPromo(ctx context.Context, code string) (*models.Pro
 			return nil, err
 		}
 	}
-	if err := checkAvailability(*promo, time.Now()); err != nil {
+	if err := promo.CheckAvailability(time.Now()); err != nil {
 		return nil, err
 	}
 	if !fromCache && cacheErr == nil {

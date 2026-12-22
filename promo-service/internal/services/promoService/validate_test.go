@@ -19,10 +19,10 @@ func TestCheckAvailability(t *testing.T) {
 		want       error
 	}{
 		{"осталась одна активация", true, later, 4, nil},
-		{"промокод отключён", false, later, 0, ErrDisabled},
-		{"срок истёк", true, now.Add(-time.Second), 0, ErrExpired},
-		{"момент окончания", true, now, 0, ErrExpired},
-		{"лимит достигнут", true, later, 5, ErrLimit},
+		{"промокод отключён", false, later, 0, models.ErrDisabled},
+		{"срок истёк", true, now.Add(-time.Second), 0, models.ErrExpired},
+		{"момент окончания", true, now, 0, models.ErrExpired},
+		{"лимит достигнут", true, later, 5, models.ErrLimit},
 	}
 
 	for _, tt := range tests {
@@ -33,7 +33,7 @@ func TestCheckAvailability(t *testing.T) {
 				UsageLimit: 5,
 				UsedCount:  tt.used,
 			}
-			if got := checkAvailability(promo, now); got != tt.want {
+			if got := promo.CheckAvailability(now); got != tt.want {
 				t.Fatalf("получили %v, ожидали %v", got, tt.want)
 			}
 		})

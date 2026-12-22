@@ -13,10 +13,6 @@ var (
 	ErrInvalidLimit    = errors.New("лимит активаций должен быть положительным")
 	ErrInvalidDate     = errors.New("дата окончания должна быть в будущем")
 	ErrInvalidID       = errors.New("идентификатор промокода должен быть положительным")
-
-	ErrDisabled = errors.New("промокод отключён")
-	ErrExpired  = errors.New("срок действия промокода истёк")
-	ErrLimit    = errors.New("лимит активаций исчерпан")
 )
 
 func validatePromo(promo models.PromoCode, now time.Time) error {
@@ -31,19 +27,6 @@ func validatePromo(promo models.PromoCode, now time.Time) error {
 	}
 	if !promo.ValidUntil.After(now) {
 		return ErrInvalidDate
-	}
-	return nil
-}
-
-func checkAvailability(promo models.PromoCode, now time.Time) error {
-	if !promo.IsActive {
-		return ErrDisabled
-	}
-	if !now.Before(promo.ValidUntil) {
-		return ErrExpired
-	}
-	if promo.UsedCount >= promo.UsageLimit {
-		return ErrLimit
 	}
 	return nil
 }

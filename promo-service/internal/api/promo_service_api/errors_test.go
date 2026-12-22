@@ -18,7 +18,7 @@ func TestGRPCError(t *testing.T) {
 	}{
 		{models.ErrNotFound, codes.NotFound},
 		{models.ErrAlreadyExists, codes.AlreadyExists},
-		{service.ErrDisabled, codes.FailedPrecondition},
+		{models.ErrDisabled, codes.FailedPrecondition},
 		{service.ErrInvalidDiscount, codes.InvalidArgument},
 		{context.DeadlineExceeded, codes.DeadlineExceeded},
 	}

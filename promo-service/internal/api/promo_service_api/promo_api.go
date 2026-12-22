@@ -8,6 +8,7 @@ import (
 )
 
 type promoService interface {
+	ApplyPromo(context.Context, models.ApplyRequest) (models.ApplyResult, error)
 	CreatePromo(context.Context, models.PromoCode) (int64, error)
 	CheckPromo(context.Context, string) (*models.PromoCode, error)
 	DisablePromo(context.Context, int64) error

@@ -63,8 +63,8 @@ func TestPromoService(t *testing.T) {
 	if err := service.DisablePromo(ctx, id); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := service.CheckPromo(ctx, "SALE"); !errors.Is(err, ErrDisabled) {
-		t.Fatalf("после отключения ожидали ErrDisabled, получили %v", err)
+	if _, err := service.CheckPromo(ctx, "SALE"); !errors.Is(err, models.ErrDisabled) {
+		t.Fatalf("после отключения ожидали models.ErrDisabled, получили %v", err)
 	}
 	if _, err := service.CheckPromo(ctx, "OTHER"); !errors.Is(err, errNotFound) {
 		t.Fatalf("ожидали ошибку хранилища, получили %v", err)
