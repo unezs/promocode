@@ -8,6 +8,8 @@ import (
 )
 
 type activationService interface {
+	GetHistory(ctx context.Context, userID int64) ([]models.Activation, error)
+	GetStats(ctx context.Context, promoID int64) (models.PromoStats, error)
 	ActivatePromo(ctx context.Context, req models.ActivateRequest) (models.ActivateResult, error)
 }
 

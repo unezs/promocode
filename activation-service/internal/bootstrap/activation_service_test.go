@@ -32,7 +32,7 @@ func TestActivationWithPromoService(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer client.Close()
-	service := InitActivationService(client)
+	service := InitActivationService(client, nil)
 
 	conn, err := grpc.NewClient(cfg.PromoService.GRPCAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {

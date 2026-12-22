@@ -43,7 +43,7 @@ func run() error {
 	defer cancel()
 	go consumer.Consume(ctx)
 
-	service := bootstrap.InitActivationService(client)
+	service := bootstrap.InitActivationService(client, storage)
 	api := bootstrap.InitActivationServiceAPI(service)
 	return bootstrap.AppRun(api)
 }

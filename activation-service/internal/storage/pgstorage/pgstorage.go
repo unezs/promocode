@@ -37,6 +37,8 @@ func (s *PGStorage) initTables(ctx context.Context) error {
    order_id BIGINT UNIQUE NOT NULL,
    discount_percent INT NOT NULL CHECK (discount_percent BETWEEN 1 AND 100),
    activated_at TIMESTAMPTZ NOT NULL
-  )`)
+  );
+  CREATE INDEX IF NOT EXISTS activations_user_time ON activations (user_id, activated_at DESC, id DESC);
+  CREATE INDEX IF NOT EXISTS activations_promo_user ON activations (promo_id, user_id)`)
 	return err
 }

@@ -28,7 +28,7 @@ func (a *ActivationServiceAPI) ActivatePromo(ctx context.Context, req *pb.Activa
 }
 
 func grpcError(err error) error {
-	if errors.Is(err, service.ErrEmptyCode) || errors.Is(err, service.ErrInvalidUser) || errors.Is(err, service.ErrInvalidOrder) {
+	if errors.Is(err, service.ErrInvalidPromo) || errors.Is(err, service.ErrEmptyCode) || errors.Is(err, service.ErrInvalidUser) || errors.Is(err, service.ErrInvalidOrder) {
 		return status.Error(codes.InvalidArgument, err.Error())
 	}
 	switch status.Code(err) {
@@ -39,6 +39,6 @@ func grpcError(err error) error {
 	case codes.DeadlineExceeded:
 		return status.Error(codes.DeadlineExceeded, "истекло время ожидания ответа сервиса промокодов")
 	default:
-		return status.Error(codes.Internal, "ошибка активации промокода")
+		return status.Error(codes.Internal, "внутренняя ошибка сервиса активаций")
 	}
 }

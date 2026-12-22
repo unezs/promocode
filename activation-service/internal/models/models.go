@@ -10,3 +10,8 @@ type Activation struct {
 	DiscountPercent int
 	ActivatedAt     time.Time
 }
+
+type PromoStats struct {
+	ActivationCount int64
+	UniqueUsers     int64
+}

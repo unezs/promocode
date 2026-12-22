@@ -20,7 +20,7 @@ func (c *testClient) ApplyPromo(_ context.Context, req models.ActivateRequest) (
 
 func TestActivatePromo(t *testing.T) {
 	client := &testClient{}
-	service := NewActivationService(client)
+	service := NewActivationService(client, nil)
 	req := models.ActivateRequest{Code: " SALE ", UserID: 1, OrderID: 2}
 	result, err := service.ActivatePromo(t.Context(), req)
 	if err != nil {
@@ -37,7 +37,7 @@ func TestActivatePromo(t *testing.T) {
 
 func TestInvalidRequest(t *testing.T) {
 	client := &testClient{}
-	service := NewActivationService(client)
+	service := NewActivationService(client, nil)
 	tests := []struct {
 		req  models.ActivateRequest
 		want error
