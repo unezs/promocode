@@ -1,7 +1,10 @@
 package bootstrap
 
-import processor "promo-codes/activation-service/internal/services/processors/promo_activated_processor"
+import (
+	"promo-codes/activation-service/internal/services/activationService"
+	processor "promo-codes/activation-service/internal/services/processors/promo_activated_processor"
+)
 
-func InitPromoProcessor(storage processor.ActivationStorage) *processor.Processor {
-	return processor.NewProcessor(storage)
+func InitPromoProcessor(service *activationService.ActivationService) *processor.Processor {
+	return processor.NewProcessor(service)
 }

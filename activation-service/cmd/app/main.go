@@ -4,6 +4,9 @@ import (
 	"context"
 	"log"
 	"os"
+	"os/signal"
+	"sync"
+	"syscall"
 
 	"promo-codes/activation-service/config"
 	"promo-codes/activation-service/internal/bootstrap"
@@ -37,13 +40,17 @@ func run() error {
 	}
 	defer storage.Close()
 
-	processor := bootstrap.InitPromoProcessor(storage)
-	consumer := bootstrap.InitPromoConsumer(cfg, processor)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-	go consumer.Consume(ctx)
-
 	service := bootstrap.InitActivationService(client, storage)
+	processor := bootstrap.InitPromoProcessor(service)
+	consumer := bootstrap.InitPromoConsumer(cfg, processor)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	var workers sync.WaitGroup
+	workers.Go(func() { consumer.Consume(ctx) })
+
 	api := bootstrap.InitActivationServiceAPI(service)
-	return bootstrap.AppRun(api)
+	err = bootstrap.AppRun(ctx, api)
+	stop()
+	// Дожидаемся выхода из группы Kafka до закрытия базы.
+	workers.Wait()
+	return err
 }

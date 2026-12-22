@@ -17,14 +17,14 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 )
 
-func AppRun(api pb.ActivationServiceServer) error {
+func AppRun(ctx context.Context, api pb.ActivationServiceServer) error {
 	listener, err := net.Listen("tcp", ":50052")
 	if err != nil {
 		return err
 	}
 	server := grpc.NewServer()
 	pb.RegisterActivationServiceServer(server, api)
-	defer server.Stop()
+	defer server.GracefulStop()
 
 	go func() {
 		slog.Info("gRPC на порту 50052")
@@ -32,17 +32,15 @@ func AppRun(api pb.ActivationServiceServer) error {
 			slog.Error("остановка gRPC", "error", err)
 		}
 	}()
-	return runGatewayServer()
+	return runGatewayServer(ctx)
 }
 
-func runGatewayServer() error {
+func runGatewayServer(ctx context.Context) error {
 	const swaggerPath = "internal/pb/swagger/activation_api/activation.swagger.json"
 	if _, err := os.Stat(swaggerPath); err != nil {
 		return err
 	}
 
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
 	mux := runtime.NewServeMux()
 	opts := []grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())}
 	if err := pb.RegisterActivationServiceHandlerFromEndpoint(ctx, mux, "127.0.0.1:50052", opts); err != nil {
@@ -58,5 +56,10 @@ func runGatewayServer() error {
 
 	slog.Info("Swagger UI на http://127.0.0.1:8081/docs/index.html")
 	server := http.Server{Addr: ":8081", Handler: router, ReadHeaderTimeout: 5 * time.Second}
-	return server.ListenAndServe()
+	context.AfterFunc(ctx, func() { server.Close() })
+	err := server.ListenAndServe()
+	if err == http.ErrServerClosed {
+		return nil
+	}
+	return err
 }

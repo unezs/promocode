@@ -1,4 +1,4 @@
-package promo_activated_processor
+package promo_activated_consumer
 
 import (
 	"context"
@@ -7,23 +7,31 @@ import (
 	"time"
 
 	"promo-codes/activation-service/internal/models"
+	"promo-codes/activation-service/internal/services/activationService"
+	processor "promo-codes/activation-service/internal/services/processors/promo_activated_processor"
 )
 
 type testStorage struct {
-	saved models.Activation
-	err   error
+	activationService.ActivationStorage
+	saved    models.Activation
+	attempts int
 }
 
 func (s *testStorage) AddActivation(_ context.Context, a models.Activation) error {
+	s.attempts++
+	if s.attempts == 1 {
+		return errors.New("база недоступна")
+	}
 	s.saved = a
-	return s.err
+	return nil
 }
 
-func TestHandle(t *testing.T) {
+func TestProcess(t *testing.T) {
 	storage := &testStorage{}
-	processor := NewProcessor(storage)
+	service := activationService.NewActivationService(nil, storage)
+	consumer := Consumer{processor: processor.NewProcessor(service)}
 	data := []byte(`{"order_id":42,"user_id":7,"promo_id":3,"discount_percent":15,"activated_at":"2026-12-22T12:00:00Z"}`)
-	if err := processor.Handle(t.Context(), data); err != nil {
+	if err := consumer.process(t.Context(), data); err != nil {
 		t.Fatal(err)
 	}
 	want := models.Activation{
@@ -34,21 +42,21 @@ func TestHandle(t *testing.T) {
 		t.Fatalf("сохранено: %+v", storage.saved)
 	}
 
-	storage.err = errors.New("база недоступна")
-	if err := processor.Handle(t.Context(), data); err != storage.err {
-		t.Fatalf("ожидали ошибку хранилища, получили %v", err)
+	if storage.attempts != 2 {
+		t.Fatalf("ожидали две попытки, получили %d", storage.attempts)
 	}
 }
 
 func TestInvalidEvent(t *testing.T) {
 	storage := &testStorage{}
-	processor := NewProcessor(storage)
+	service := activationService.NewActivationService(nil, storage)
+	consumer := Consumer{processor: processor.NewProcessor(service)}
 	for _, data := range []string{"{", `{"order_id":42}`, `{"order_id":42,"user_id":7,"promo_id":3,"discount_percent":101,"activated_at":"2026-12-22T12:00:00Z"}`} {
-		if err := processor.Handle(t.Context(), []byte(data)); err != ErrInvalidEvent {
+		if err := consumer.process(t.Context(), []byte(data)); err != models.ErrInvalidEvent {
 			t.Errorf("событие %s: %v", data, err)
 		}
 	}
-	if storage.saved.OrderID != 0 {
+	if storage.attempts != 0 {
 		t.Fatal("некорректное событие записано в базу")
 	}
 }

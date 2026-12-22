@@ -6,14 +6,14 @@ import (
 	"promo-codes/activation-service/internal/models"
 )
 
-type ActivationStorage interface {
+type activationService interface {
 	AddActivation(ctx context.Context, activation models.Activation) error
 }
 
 type Processor struct {
-	storage ActivationStorage
+	service activationService
 }
 
-func NewProcessor(storage ActivationStorage) *Processor {
-	return &Processor{storage: storage}
+func NewProcessor(service activationService) *Processor {
+	return &Processor{service: service}
 }

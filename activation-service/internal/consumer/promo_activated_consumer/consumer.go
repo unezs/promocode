@@ -2,12 +2,13 @@ package promo_activated_consumer
 
 import (
 	"context"
+	"promo-codes/activation-service/internal/models"
 
 	"github.com/segmentio/kafka-go"
 )
 
 type Processor interface {
-	Handle(ctx context.Context, data []byte) error
+	Handle(ctx context.Context, event models.PromoActivated) error
 }
 
 type Consumer struct {

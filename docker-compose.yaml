@@ -13,6 +13,8 @@ services:
         condition: service_started
       activation-postgres:
         condition: service_healthy
+      kafka-init:
+        condition: service_completed_successfully
 
   activation-postgres:
     image: postgres:18-alpine
@@ -42,6 +44,16 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+
+  kafka-init:
+    image: apache/kafka:3.9.1
+    depends_on:
+      - kafka
+    entrypoint: ["/opt/kafka/bin/kafka-topics.sh"]
+    command: >-
+      --bootstrap-server kafka:9094
+      --create --if-not-exists --topic promo.activated
+      --partitions 1 --replication-factor 1
 
   kafka:
     image: apache/kafka:3.9.1

@@ -2,11 +2,12 @@ package promo_activated_consumer
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"log/slog"
 	"time"
 
-	processor "promo-codes/activation-service/internal/services/processors/promo_activated_processor"
+	"promo-codes/activation-service/internal/models"
 )
 
 func (c *Consumer) Consume(ctx context.Context) {
@@ -22,26 +23,35 @@ func (c *Consumer) Consume(ctx context.Context) {
 			continue
 		}
 
-		// При недоступной базе повторяем ту же запись, не переходя к следующей.
-		for ctx.Err() == nil {
-			err = c.processor.Handle(ctx, msg.Value)
-			if err == nil {
-				break
-			}
-			if errors.Is(err, processor.ErrInvalidEvent) {
-				slog.Warn("пропущено некорректное событие", "partition", msg.Partition, "offset", msg.Offset)
-				break
-			}
-			slog.Error("сохранение активации", "error", err)
-			waitRetry(ctx)
-		}
+		err = c.process(ctx, msg.Value)
 		if ctx.Err() != nil {
 			return
+		}
+		if errors.Is(err, models.ErrInvalidEvent) {
+			slog.Warn("пропущено некорректное событие", "partition", msg.Partition, "offset", msg.Offset)
 		}
 		if err := c.reader.CommitMessages(ctx, msg); err != nil {
 			slog.Error("подтверждение сообщения Kafka", "error", err)
 		}
 	}
+}
+
+func (c *Consumer) process(ctx context.Context, data []byte) error {
+	var event models.PromoActivated
+	if err := json.Unmarshal(data, &event); err != nil {
+		return models.ErrInvalidEvent
+	}
+
+	// Повторяем запись до восстановления базы, не сдвигая позицию в Kafka.
+	for ctx.Err() == nil {
+		err := c.processor.Handle(ctx, event)
+		if err == nil || errors.Is(err, models.ErrInvalidEvent) {
+			return err
+		}
+		slog.Error("сохранение активации", "error", err)
+		waitRetry(ctx)
+	}
+	return ctx.Err()
 }
 
 func waitRetry(ctx context.Context) {
