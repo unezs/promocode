@@ -10,6 +10,7 @@ require (
 )
 
 require (
+	go.yaml.in/yaml/v4 v4.0.0-rc.2
 	golang.org/x/net v0.41.0 // indirect
 	golang.org/x/sys v0.33.0 // indirect
 	golang.org/x/text v0.29.0 // indirect
