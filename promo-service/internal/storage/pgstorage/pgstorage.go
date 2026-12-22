@@ -45,6 +45,9 @@ func (s *PGStorage) initTables(ctx context.Context) error {
    promo_id BIGINT NOT NULL REFERENCES promo_codes(id),
    discount_percent INT NOT NULL,
    activated_at TIMESTAMPTZ NOT NULL DEFAULT clock_timestamp()
-  )`)
+  );
+  ALTER TABLE promo_applications ADD COLUMN IF NOT EXISTS published_at TIMESTAMPTZ;
+  CREATE INDEX IF NOT EXISTS pending_applications ON promo_applications (activated_at, order_id)
+  WHERE published_at IS NULL`)
 	return err
 }

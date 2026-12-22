@@ -33,6 +33,14 @@ func run() error {
 
 	cache := bootstrap.InitRedis(cfg)
 	defer cache.Close()
+
+	producer := bootstrap.InitPromoProducer(cfg)
+	defer producer.Close()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	processor := bootstrap.InitPromoProcessor(storage, producer)
+	go processor.Run(ctx)
+
 	service := bootstrap.InitPromoService(storage, cache)
 	api := bootstrap.InitPromoServiceAPI(service)
 	return bootstrap.AppRun(api)

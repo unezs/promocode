@@ -8,8 +8,14 @@ import (
 )
 
 type Config struct {
+	Kafka     KafkaConfig    `yaml:"kafka"`
 	RedisAddr string         `yaml:"redis_addr"`
 	Database  DatabaseConfig `yaml:"database"`
+}
+
+type KafkaConfig struct {
+	Broker string `yaml:"broker"`
+	Topic  string `yaml:"topic"`
 }
 
 type DatabaseConfig struct {
@@ -29,6 +35,9 @@ func LoadConfig(filename string) (*Config, error) {
 	var cfg Config
 	if err := yaml.Unmarshal(data, &cfg); err != nil {
 		return nil, fmt.Errorf("чтение конфигурации: %w", err)
+	}
+	if broker := os.Getenv("KAFKA_BROKER"); broker != "" {
+		cfg.Kafka.Broker = broker
 	}
 	return &cfg, nil
 }

@@ -6,3 +6,6 @@ database:
   name: promo
   ssl_mode: disable
 redis_addr: 127.0.0.1:6379
+kafka:
+  broker: 127.0.0.1:9092
+  topic: promo.activated
