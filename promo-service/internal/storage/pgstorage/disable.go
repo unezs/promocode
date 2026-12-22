@@ -2,6 +2,9 @@ package pgstorage
 
 import (
 	"context"
+
+	"promo-codes/promo-service/internal/models"
+
 	"github.com/Masterminds/squirrel"
 )
 
@@ -18,7 +21,7 @@ func (s *PGStorage) DisablePromo(ctx context.Context, id int64) error {
 		return err
 	}
 	if result.RowsAffected() == 0 {
-		return ErrNotFound
+		return models.ErrNotFound
 	}
 	return nil
 }

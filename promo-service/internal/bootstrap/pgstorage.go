@@ -4,6 +4,7 @@ import (
 	"context"
 	"net"
 	"net/url"
+	"os"
 	"strconv"
 
 	"promo-codes/promo-service/config"
@@ -11,6 +12,9 @@ import (
 )
 
 func InitPGStorage(ctx context.Context, cfg *config.Config) (*pgstorage.PGStorage, error) {
+	if dsn := os.Getenv("DATABASE_URL"); dsn != "" {
+		return pgstorage.NewPGStorage(ctx, dsn)
+	}
 	db := cfg.Database
 	conn := url.URL{
 		Scheme:   "postgres",

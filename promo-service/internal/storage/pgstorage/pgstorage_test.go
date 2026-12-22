@@ -29,7 +29,7 @@ func TestPromoStorage(t *testing.T) {
 		ValidUntil:      time.Now().Add(time.Hour).Truncate(time.Second),
 		UsageLimit:      5,
 	}
-	if _, err := storage.GetPromoByCode(ctx, promo.Code); !errors.Is(err, ErrNotFound) {
+	if _, err := storage.GetPromoByCode(ctx, promo.Code); !errors.Is(err, models.ErrNotFound) {
 		t.Fatalf("поиск отсутствующего кода: %v", err)
 	}
 
@@ -39,7 +39,7 @@ func TestPromoStorage(t *testing.T) {
 	}
 	defer storage.db.Exec(ctx, "DELETE FROM promo_codes WHERE id = $1", id)
 
-	if _, err := storage.CreatePromo(ctx, promo); !errors.Is(err, ErrAlreadyExists) {
+	if _, err := storage.CreatePromo(ctx, promo); !errors.Is(err, models.ErrAlreadyExists) {
 		t.Fatalf("повторное создание: %v", err)
 	}
 

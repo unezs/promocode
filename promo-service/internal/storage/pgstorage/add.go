@@ -9,8 +9,6 @@ import (
 	"promo-codes/promo-service/internal/models"
 )
 
-var ErrAlreadyExists = errors.New("промокод уже существует")
-
 func (s *PGStorage) CreatePromo(ctx context.Context, promo models.PromoCode) (int64, error) {
 	query, args, err := squirrel.Insert("promo_codes").
 		Columns("code", "discount_percent", "valid_until", "usage_limit").
@@ -24,7 +22,7 @@ func (s *PGStorage) CreatePromo(ctx context.Context, promo models.PromoCode) (in
 	var id int64
 	err = s.db.QueryRow(ctx, query, args...).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
-		return 0, ErrAlreadyExists
+		return 0, models.ErrAlreadyExists
 	}
 	return id, err
 }
