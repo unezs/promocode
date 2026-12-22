@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Стерео — магазин винила</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#shop"><span></span>Стерео</a>
+    <nav>
+      <a href="#shop">Магазин</a>
+      <a href="#codes">Промокоды</a>
+      <a href="#history">История</a>
+      <a href="#stats">Статистика</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section id="shop">
+    <div>
+      <div class="heading"><h1>Каталог винила</h1><button id="jump">Корзина</button></div>
+      <div id="catalog"></div>
+    </div>
+    <aside id="cart">
+      <h2>Корзина <span id="count"></span></h2>
+      <div id="items"></div>
+      <form id="coupon" class="row">
+        <input name="code" placeholder="Промокод" aria-label="Промокод" required>
+        <button>Применить</button>
+      </form>
+      <p id="hint" role="status"></p>
+      <div id="discount"></div>
+      <div class="line total">Итого <span id="total"></span></div>
+      <form id="checkout">
+        <label>ID покупателя<input name="userId" inputmode="numeric" required pattern="[1-9][0-9]*" value="1"></label>
+        <button class="primary">Оформить заказ</button>
+      </form>
+      <p id="order" role="status"></p>
+    </aside>
+  </section>
+  <section id="codes" hidden>
+    <h1>Промокоды</h1>
+    <div class="columns">
+      <form id="create" class="panel">
+        <h2>Создать промокод</h2>
+        <label>Код<input name="code" placeholder="VINYL25" required pattern=".*\S.*"></label>
+        <div class="row">
+          <label>Скидка, %<input name="percent" type="number" min="1" max="100" value="25" required></label>
+          <label>Лимит активаций<input name="limit" type="number" min="1" max="2147483647" value="5" required></label>
+        </div>
+        <label>Действует до<input type="datetime-local" name="until" required></label>
+        <button class="primary">Создать</button>
+        <p role="status"></p>
+      </form>
+      <form id="disable" class="panel">
+        <h2>Отключить промокод</h2>
+        <label>ID промокода<input name="promoId" required inputmode="numeric" pattern="[1-9][0-9]*"></label>
+        <button>Отключить</button>
+        <p role="status"></p>
+      </form>
+    </div>
+  </section>
+  <section id="history" hidden>
+    <h1>История активаций</h1>
+    <form class="lookup row">
+      <input name="userId" aria-label="ID покупателя" placeholder="ID покупателя" required pattern="[1-9][0-9]*" inputmode="numeric">
+      <button class="primary">Показать</button>
+    </form>
+    <p role="status"></p>
+    <div class="results"></div>
+  </section>
+  <section id="stats" hidden>
+    <h1>Статистика промокода</h1>
+    <form class="lookup row">
+      <input name="promoId" aria-label="ID промокода" placeholder="ID промокода" required pattern="[1-9][0-9]*" inputmode="numeric">
+      <button class="primary">Показать</button>
+    </form>
+    <p role="status"></p>
+    <div class="results"></div>
+  </section>
+</main>
+</body>
+</html>

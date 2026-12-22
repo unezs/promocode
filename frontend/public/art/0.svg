@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300">
+<rect width="300" height="300" fill="#fa5734"/>
+<circle cx="155" cy="146" r="82" fill="#ffe8aa"/><path fill="#fa8460" d="M0 143 Q65 70 162 175 T320 114V320H0Z"/><path fill="#e13522" d="M0 166 Q65 111 162 190 T320 138V320H0Z"/><path fill="#a42529" d="M0 189 Q65 152 162 205 T320 162V320H0Z"/><path fill="#542536" d="M0 212 Q65 193 162 220 T320 186V320H0Z"/><path fill="#29253a" d="M0 235 Q65 234 162 235 T320 210V320H0Z"/><path fill="#181726" d="M0 258 Q65 275 162 250 T320 234V320H0Z"/>
+<text x="18" y="39" fill="#191820" font-family="Arial,sans-serif" font-size="30" font-weight="bold" letter-spacing="-1">NORTH CLUB</text>
+</svg>
