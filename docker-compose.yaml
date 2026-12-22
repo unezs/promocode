@@ -1,4 +1,14 @@
 services:
+  activation-service:
+    build: ./activation-service
+    environment:
+      PROMO_GRPC_ADDR: promo-service:50051
+    ports:
+      - "127.0.0.1:8081:8081"
+      - "127.0.0.1:50052:50052"
+    depends_on:
+      - promo-service
+
   promo-service:
     build: ./promo-service
     environment:

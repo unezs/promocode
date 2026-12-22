@@ -19,7 +19,11 @@ type PromoClient struct {
 }
 
 func NewPromoClient(addr string, timeout time.Duration) (*PromoClient, error) {
-	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	conn, err := grpc.NewClient(addr,
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		// В Docker Compose параметры gRPC не публикуются через DNS TXT.
+		grpc.WithDisableServiceConfig(),
+	)
 	if err != nil {
 		return nil, fmt.Errorf("создание клиента Promo Service: %w", err)
 	}
