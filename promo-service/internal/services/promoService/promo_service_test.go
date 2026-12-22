@@ -12,6 +12,7 @@ import (
 var errNotFound = errors.New("промокод не найден")
 
 type testStorage struct {
+	reads int
 	promo models.PromoCode
 }
 
@@ -23,24 +24,25 @@ func (s *testStorage) CreatePromo(_ context.Context, promo models.PromoCode) (in
 }
 
 func (s *testStorage) GetPromoByCode(_ context.Context, code string) (*models.PromoCode, error) {
+	s.reads++
 	if code != s.promo.Code {
 		return nil, errNotFound
 	}
 	return &s.promo, nil
 }
 
-func (s *testStorage) DisablePromo(_ context.Context, id int64) error {
+func (s *testStorage) DisablePromo(_ context.Context, id int64) (string, error) {
 	if id != s.promo.ID {
-		return errNotFound
+		return "", errNotFound
 	}
 	s.promo.IsActive = false
-	return nil
+	return s.promo.Code, nil
 }
 
 func TestPromoService(t *testing.T) {
 	ctx := t.Context()
 	storage := &testStorage{}
-	service := NewPromoService(storage)
+	service := NewPromoService(storage, &testCache{})
 	id, err := service.CreatePromo(ctx, models.PromoCode{
 		Code:            " SALE ",
 		DiscountPercent: 100,
@@ -72,7 +74,7 @@ func TestPromoService(t *testing.T) {
 func TestInvalidPromo(t *testing.T) {
 	ctx := t.Context()
 	storage := &testStorage{}
-	service := NewPromoService(storage)
+	service := NewPromoService(storage, &testCache{})
 	now := time.Now()
 	later := now.Add(time.Hour)
 	tests := []struct {

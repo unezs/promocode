@@ -2,6 +2,7 @@ package promoService
 
 import (
 	"context"
+	"log/slog"
 	"strings"
 	"time"
 
@@ -14,12 +15,29 @@ func (s *PromoService) CheckPromo(ctx context.Context, code string) (*models.Pro
 		return nil, ErrEmptyCode
 	}
 
-	promo, err := s.storage.GetPromoByCode(ctx, code)
-	if err != nil {
-		return nil, err
+	// Отключение должно удалить ключ после завершения параллельных проверок.
+	s.cacheMu.RLock()
+	defer s.cacheMu.RUnlock()
+
+	promo, cacheErr := s.cache.Get(ctx, code)
+	if cacheErr != nil {
+		slog.Warn("чтение из Redis", "error", cacheErr)
+	}
+	fromCache := cacheErr == nil && promo != nil
+	if !fromCache {
+		var err error
+		promo, err = s.storage.GetPromoByCode(ctx, code)
+		if err != nil {
+			return nil, err
+		}
 	}
 	if err := checkAvailability(*promo, time.Now()); err != nil {
 		return nil, err
+	}
+	if !fromCache && cacheErr == nil {
+		if err := s.cache.Set(ctx, *promo); err != nil {
+			slog.Warn("запись в Redis", "error", err)
+		}
 	}
 	return promo, nil
 }

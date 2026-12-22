@@ -8,7 +8,8 @@ import (
 )
 
 type Config struct {
-	Database DatabaseConfig `yaml:"database"`
+	RedisAddr string         `yaml:"redis_addr"`
+	Database  DatabaseConfig `yaml:"database"`
 }
 
 type DatabaseConfig struct {

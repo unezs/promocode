@@ -52,7 +52,7 @@ func TestPromoStorage(t *testing.T) {
 		t.Fatalf("неверные данные после создания: %+v", got)
 	}
 
-	if err := storage.DisablePromo(ctx, id); err != nil {
+	if _, err := storage.DisablePromo(ctx, id); err != nil {
 		t.Fatal(err)
 	}
 	got, err = storage.GetPromoByCode(ctx, promo.Code)

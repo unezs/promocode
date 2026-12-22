@@ -31,7 +31,9 @@ func run() error {
 	}
 	defer storage.Close()
 
-	service := bootstrap.InitPromoService(storage)
+	cache := bootstrap.InitRedis(cfg)
+	defer cache.Close()
+	service := bootstrap.InitPromoService(storage, cache)
 	api := bootstrap.InitPromoServiceAPI(service)
 	return bootstrap.AppRun(api)
 }
