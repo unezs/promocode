@@ -56,7 +56,7 @@ func runGatewayServer() error {
 	router.Get("/docs/*", httpSwagger.Handler(httpSwagger.URL("/swagger.json")))
 	router.Mount("/", mux)
 
-	slog.Info("Swagger UI на http://localhost:8080/docs/index.html")
+	slog.Info("Swagger UI на http://127.0.0.1:8080/docs/index.html")
 	server := http.Server{Addr: ":8080", Handler: router, ReadHeaderTimeout: 5 * time.Second}
 	return server.ListenAndServe()
 }
