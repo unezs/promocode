@@ -4,12 +4,36 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"promo-codes/promo-service/internal/models"
 )
 
 type testStorage struct {
 	pending []models.PromoActivated
+}
+
+func TestRunRetriesOnNextTick(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancel(t.Context())
+		defer cancel()
+		storage := &testStorage{pending: []models.PromoActivated{{OrderID: 42}}}
+		producer := &testProducer{failOrder: 42}
+		go NewProcessor(storage, producer).Run(ctx)
+		synctest.Wait()
+		time.Sleep(time.Second)
+		synctest.Wait()
+		if len(storage.pending) != 1 {
+			t.Fatal("заказ потерян при ошибке Kafka")
+		}
+		producer.failOrder = 0
+		time.Sleep(time.Second)
+		synctest.Wait()
+		if len(storage.pending) != 0 || len(producer.sent) != 1 || producer.sent[0] != 42 {
+			t.Fatalf("повторная отправка: %v", producer.sent)
+		}
+	})
 }
 
 func (s *testStorage) PendingEvents(context.Context) ([]models.PromoActivated, error) {

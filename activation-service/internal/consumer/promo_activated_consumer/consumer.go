@@ -11,8 +11,14 @@ type Processor interface {
 	Handle(ctx context.Context, event models.PromoActivated) error
 }
 
+type messageReader interface {
+	FetchMessage(context.Context) (kafka.Message, error)
+	CommitMessages(context.Context, ...kafka.Message) error
+	Close() error
+}
+
 type Consumer struct {
-	reader    *kafka.Reader
+	reader    messageReader
 	processor Processor
 }
 
